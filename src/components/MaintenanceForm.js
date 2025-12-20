@@ -1,0 +1,128 @@
+import React, { useState } from 'react';
+import MaintenanceSummary from './MaintenanceSummary';
+
+function MaintenanceForm() {
+  const [selectedService, setSelectedService] = useState('');
+  const [selectedDate, setSelectedDate] = useState('');
+  const [selectedTime, setSelectedTime] = useState('');
+  const [notes, setNotes] = useState('');
+
+  const services = [
+    { value: 'regular', label: 'Regular Maintenance' },
+    { value: 'comprehensive', label: 'Comprehensive Tune-up' },
+    { value: 'seasonal', label: 'Seasonal Check-up' },
+    { value: 'emergency', label: 'Emergency Maintenance' }
+  ];
+
+  const timeSlots = [
+    '8:00 AM', '9:00 AM', '10:00 AM', '11:00 AM', 
+    '12:00 PM', '1:00 PM', '2:00 PM', '3:00 PM', 
+    '4:00 PM', '5:00 PM'
+  ];
+
+  const handleSchedule = (e) => {
+    e.preventDefault();
+    
+    if (!selectedService || !selectedDate || !selectedTime) {
+      alert('Please fill in all fields before scheduling.');
+      return;
+    }
+
+    // Show success message (we'll add toast later)
+    alert('Maintenance scheduled successfully!');
+  };
+
+  return (
+    <main className="flex-1 py-8 px-4">
+      <div className="container mx-auto max-w-4xl">
+        {/* Maintenance Benefits */}
+        <div className="text-center mb-12">
+          <h1 className="text-3xl font-extrabold text-[#1172d4] mb-4">Professional Maintenance Services</h1>
+          <p className="text-gray-700 dark:text-gray-300 max-w-2xl mx-auto text-lg">
+            Regular maintenance extends the lifespan of your air conditioning system and ensures optimal performance.
+          </p>
+        </div>
+
+        {/* Maintenance Form Section */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          {/* Form Section */}
+          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-md p-6">
+            <h2 className="text-2xl font-bold mb-6">Schedule Maintenance</h2>
+            
+            <form onSubmit={handleSchedule} className="space-y-4">
+              {/* Service Selection */}
+              <div>
+                <label className="block text-sm font-medium mb-2">Maintenance Service</label>
+                <select 
+                  value={selectedService}
+                  onChange={(e) => setSelectedService(e.target.value)}
+                  className="w-full rounded-lg bg-gray-50 dark:bg-gray-700 h-12 p-4 text-base text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 border border-gray-200 dark:border-gray-600"
+                >
+                  <option value="">Select Maintenance Type</option>
+                  {services.map(service => (
+                    <option key={service.value} value={service.value}>
+                      {service.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Date Selection */}
+              <div>
+                <label className="block text-sm font-medium mb-2">Preferred Date</label>
+                <input 
+                  type="date"
+                  value={selectedDate}
+                  onChange={(e) => setSelectedDate(e.target.value)}
+                  className="w-full rounded-lg bg-gray-50 dark:bg-gray-700 h-12 p-4 text-base text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 border border-gray-200 dark:border-gray-600"
+                />
+              </div>
+
+              {/* Time Selection */}
+              <div>
+                <label className="block text-sm font-medium mb-2">Preferred Time</label>
+                <select 
+                  value={selectedTime}
+                  onChange={(e) => setSelectedTime(e.target.value)}
+                  className="w-full rounded-lg bg-gray-50 dark:bg-gray-700 h-12 p-4 text-base text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 border border-gray-200 dark:border-gray-600"
+                >
+                  <option value="">Select Time</option>
+                  {timeSlots.map(time => (
+                    <option key={time} value={time}>{time}</option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Additional Notes */}
+              <div>
+                <label className="block text-sm font-medium mb-2">Additional Notes</label>
+                <textarea 
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="Any specific issues or requirements..." 
+                  className="w-full rounded-lg bg-gray-50 dark:bg-gray-700 min-h-32 p-4 text-base text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 border border-gray-200 dark:border-gray-600"
+                />
+              </div>
+
+              <button 
+                type="submit"
+                className="w-full h-12 items-center justify-center rounded-lg bg-[#1172d4] text-white font-bold text-base hover:bg-[#0d5cb5] transition-all mt-4"
+              >
+                Schedule Maintenance
+              </button>
+            </form>
+          </div>
+
+          {/* Summary & Benefits Section */}
+          <MaintenanceSummary 
+            selectedService={selectedService}
+            selectedDate={selectedDate}
+            selectedTime={selectedTime}
+          />
+        </div>
+      </div>
+    </main>
+  );
+}
+
+export default MaintenanceForm;
