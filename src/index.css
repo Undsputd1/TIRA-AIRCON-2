@@ -1,11 +1,13 @@
+﻿@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Your custom styles below */
 body {
   margin: 0;
   font-family: Inter, "Noto Sans", sans-serif;
-  background: red; /* Temporary to see if CSS loads */
 }
 
 #root {
-  background: blue; /* Temporary to see if root element exists */
-  color: white;
   padding: 20px;
 }

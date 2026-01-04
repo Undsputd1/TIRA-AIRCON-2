@@ -20,8 +20,8 @@ function Sidebar({ isOpen, onClose }) {
         <a href="/installation">🔩 Installation</a>
         <a href="/contact">☎️ Contact</a>
         <a href="/profile">👤 Profile</a>
-        <a href="#" id="sidebar-login" style={{ display: 'none' }}>🔑 Login</a>
-        <a href="#" id="sidebar-logout" style={{ display: 'none' }}>🚪 Logout</a>
+      <button type="button" id="sidebar-login" style={{ display: 'none' }}>🔑 Login</button>
+      <button type="button" id="sidebar-logout" style={{ display: 'none' }}>🚪 Logout</button>
       </div>
     </>
   );
