@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../utils/supabase';
@@ -25,53 +25,7 @@ const EditProfile = () => {
     }
   };
 
-  // Load profile data
-  const loadProfile = async () => {
-    try {
-      setLoading(true);
-      
-      if (!user) {
-        navigate('/login');
-        return;
-      }
 
-      // Get profile data
-      const { data: profileData, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', user.id)
-        .single();
-
-      if (error) {
-        if (error.code === 'PGRST116') {
-          // Profile doesn't exist, show username field
-          setShowUsername(true);
-          setProfile({
-            full_name: '',
-            email: user.email || '',
-            username: '',
-            profile_picture: ''
-          });
-        } else {
-          throw error;
-        }
-      } else {
-        setProfile({
-          full_name: profileData.full_name || '',
-          email: profileData.email || user.email || '',
-          username: profileData.username || '',
-          profile_picture: profileData.profile_picture || ''
-        });
-        setShowUsername(!profileData.username);
-      }
-
-    } catch (error) {
-      console.error('Error loading profile:', error);
-      showToast('Failed to load profile', true);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   // Handle profile picture upload
   const handleProfilePictureUpload = async (event) => {
@@ -191,13 +145,61 @@ const EditProfile = () => {
     }));
   };
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
+    const loadProfile = async () => {
+      try {
+        setLoading(true);
+        
+        if (!user) {
+          navigate('/login');
+          return;
+        }
+
+        // Get profile data
+        const { data: profileData, error } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', user.id)
+          .single();
+
+        if (error) {
+          if (error.code === 'PGRST116') {
+            // Profile doesn't exist, show username field
+            setShowUsername(true);
+            setProfile({
+              full_name: '',
+              email: user.email || '',
+              username: '',
+              profile_picture: ''
+            });
+          } else {
+            throw error;
+          }
+        } else {
+          setProfile({
+            full_name: profileData.full_name || '',
+            email: profileData.email || user.email || '',
+            username: profileData.username || '',
+            profile_picture: profileData.profile_picture || ''
+          });
+          setShowUsername(!profileData.username);
+        }
+
+      } catch (error) {
+        console.error('Error loading profile:', error);
+        showToast('Failed to load profile', true);
+      } finally {
+        setLoading(false);
+      }
+    };
+
     if (user) {
       loadProfile();
     } else {
       navigate('/login');
     }
-  }, [user, navigate]);
+  }, [user, navigate, showUsername]);
 
   if (loading) {
     return (
@@ -322,3 +324,5 @@ const EditProfile = () => {
 };
 
 export default EditProfile;
+
+

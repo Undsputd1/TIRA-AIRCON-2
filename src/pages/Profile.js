@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../utils/supabase';
@@ -18,101 +18,6 @@ const Profile = () => {
   const showToast = (message, isError = false) => {
     setToast({ show: true, message, error: isError });
     setTimeout(() => setToast({ show: false, message: '', error: false }), 4000);
-  };
-
-  // Load profile data
-  const loadProfileData = async () => {
-    try {
-      setLoading(true);
-      
-      if (!user) {
-        showToast('Please log in to view your profile', true);
-        navigate('/login');
-        return;
-      }
-
-      console.log('ðŸ”„ Loading profile for user:', user.id);
-
-      // Get profile data using your existing supabase client
-      const { data: profileData, error: profileError } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', user.id)
-        .single();
-
-      if (profileError) {
-        console.error('Profile error:', profileError);
-        
-        if (profileError.code === 'PGRST116') {
-          // Create profile if it doesn't exist
-          console.log('Creating new profile...');
-          const newProfile = await createProfile();
-          setProfile(newProfile);
-          await loadBookingStats(user.id);
-        } else {
-          throw profileError;
-        }
-      } else {
-        console.log('âœ… Profile loaded:', profileData);
-        setProfile(profileData);
-        await loadBookingStats(user.id);
-      }
-
-      showToast('Profile loaded successfully!');
-
-    } catch (error) {
-      console.error('âŒ Error loading profile:', error);
-      showToast('Failed to load profile: ' + error.message, true);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Create user profile
-  const createProfile = async () => {
-    const { data: profileData, error } = await supabase
-      .from('profiles')
-      .insert([{
-        id: user.id,
-        email: user.email,
-        full_name: user.user_metadata?.full_name || user.email.split('@')[0],
-        role: 'client',
-        created_at: new Date().toISOString()
-      }])
-      .select()
-      .single();
-
-    if (error) {
-      console.error('Error creating profile:', error);
-      throw error;
-    }
-
-    console.log('âœ… New profile created:', profileData);
-    return profileData;
-  };
-
-  // Load booking statistics
-  const loadBookingStats = async (userId) => {
-    try {
-      const { data: bookings, error } = await supabase
-        .from('bookings')
-        .select('*')
-        .eq('user_id', userId);
-
-      if (!error && bookings) {
-        const total = bookings.length;
-        const upcoming = bookings.filter(booking => 
-          new Date(booking.booking_date) >= new Date()
-        ).length;
-
-        setStats({ totalBookings: total, upcomingBookings: upcoming });
-        console.log('âœ… Booking stats loaded:', { total, upcoming });
-      } else if (error) {
-        console.log('No bookings found or error:', error);
-      }
-    } catch (error) {
-      console.error('Error loading booking stats:', error);
-    }
   };
 
   // Handle profile picture upload
@@ -175,7 +80,103 @@ const Profile = () => {
     showToast('TIRA AC Services v2.0.0 | Professional Aircon Solutions');
   };
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
+    // Load profile data
+    const loadProfileData = async () => {
+      try {
+        setLoading(true);
+        
+        if (!user) {
+          showToast('Please log in to view your profile', true);
+          navigate('/login');
+          return;
+        }
+
+        console.log('Loading profile for user:', user.id);
+
+        // Get profile data using your existing supabase client
+        const { data: profileData, error: profileError } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', user.id)
+          .single();
+
+        if (profileError) {
+          console.error('Profile error:', profileError);
+          
+          if (profileError.code === 'PGRST116') {
+            // Create profile if it doesn't exist
+            console.log('Creating new profile...');
+            const newProfile = await createProfile();
+            setProfile(newProfile);
+            await loadBookingStats(user.id);
+          } else {
+            throw profileError;
+          }
+        } else {
+          console.log('Profile loaded:', profileData);
+          setProfile(profileData);
+          await loadBookingStats(user.id);
+        }
+
+        showToast('Profile loaded successfully!');
+
+      } catch (error) {
+        console.error('Error loading profile:', error);
+        showToast('Failed to load profile: ' + error.message, true);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    // Create user profile
+    const createProfile = async () => {
+      const { data: profileData, error } = await supabase
+        .from('profiles')
+        .insert([{
+          id: user.id,
+          email: user.email,
+          full_name: user.user_metadata?.full_name || user.email.split('@')[0],
+          role: 'client',
+          created_at: new Date().toISOString()
+        }])
+        .select()
+        .single();
+
+      if (error) {
+        console.error('Error creating profile:', error);
+        throw error;
+      }
+
+      console.log('New profile created:', profileData);
+      return profileData;
+    };
+
+    // Load booking statistics
+    const loadBookingStats = async (userId) => {
+      try {
+        const { data: bookings, error } = await supabase
+          .from('bookings')
+          .select('*')
+          .eq('user_id', userId);
+
+        if (!error && bookings) {
+          const total = bookings.length;
+          const upcoming = bookings.filter(booking => 
+            new Date(booking.booking_date) >= new Date()
+          ).length;
+
+          setStats({ totalBookings: total, upcomingBookings: upcoming });
+          console.log('Booking stats loaded:', { total, upcoming });
+        } else if (error) {
+          console.log('No bookings found or error:', error);
+        }
+      } catch (error) {
+        console.error('Error loading booking stats:', error);
+      }
+    };
+
     if (user) {
       loadProfileData();
     } else {
@@ -196,7 +197,7 @@ const Profile = () => {
 
   const userInitial = profile?.full_name?.charAt(0).toUpperCase() || user?.email?.charAt(0).toUpperCase() || 'U';
   const userName = profile?.full_name || user?.email?.split('@')[0] || 'User';
-  const userEmail = profile?.email || user?.email || 'â€”';
+  const userEmail = profile?.email || user?.email || 'ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â';
   const userRole = profile?.role || 'client';
   const memberSince = profile?.created_at 
     ? new Date(profile.created_at).toLocaleDateString('en-US', {
@@ -316,7 +317,7 @@ const Profile = () => {
               <div className="bg-gradient-to-r from-amber-500 to-orange-500 rounded-2xl p-6 text-white profile-shadow">
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between">
                   <div className="mb-4 md:mb-0">
-                    <h3 className="text-xl font-bold mb-2">ðŸ”§ Administrator Access</h3>
+                    <h3 className="text-xl font-bold mb-2">ÃƒÂ°Ã…Â¸Ã¢â‚¬ÂÃ‚Â§ Administrator Access</h3>
                     <p className="text-amber-100 opacity-90">You have full administrator privileges to manage the system</p>
                   </div>
                   <button 
@@ -338,7 +339,7 @@ const Profile = () => {
               onClick={showUpcomingBookings}
             >
               <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900 rounded-xl flex items-center justify-center mb-4">
-                <span className="text-2xl">ðŸ“…</span>
+                <span className="text-2xl">ÃƒÂ°Ã…Â¸Ã¢â‚¬Å“Ã¢â‚¬Â¦</span>
               </div>
               <h3 className="text-lg font-semibold mb-2">My Bookings</h3>
               <p className="text-gray-600 dark:text-gray-300 text-sm mb-4">View and manage your upcoming appointments</p>
@@ -356,7 +357,7 @@ const Profile = () => {
               onClick={() => navigate('/service')}
             >
               <div className="w-12 h-12 bg-green-100 dark:bg-green-900 rounded-xl flex items-center justify-center mb-4">
-                <span className="text-2xl">âš™ï¸</span>
+                <span className="text-2xl">ÃƒÂ¢Ã…Â¡Ã¢â€žÂ¢ÃƒÂ¯Ã‚Â¸Ã‚Â</span>
               </div>
               <h3 className="text-lg font-semibold mb-2">AC Services</h3>
               <p className="text-gray-600 dark:text-gray-300 text-sm mb-4">Browse and book air conditioning services</p>
@@ -374,7 +375,7 @@ const Profile = () => {
               onClick={() => navigate('/contact')}
             >
               <div className="w-12 h-12 bg-purple-100 dark:bg-purple-900 rounded-xl flex items-center justify-center mb-4">
-                <span className="text-2xl">ðŸ’¬</span>
+                <span className="text-2xl">ÃƒÂ°Ã…Â¸Ã¢â‚¬â„¢Ã‚Â¬</span>
               </div>
               <h3 className="text-lg font-semibold mb-2">Support</h3>
               <p className="text-gray-600 dark:text-gray-300 text-sm mb-4">Get help and contact our support team</p>
@@ -434,19 +435,19 @@ const Profile = () => {
           <div className="flex justify-center space-x-8">
             <button onClick={() => navigate('/')} className="flex flex-col items-center text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors group">
               <div className="w-10 h-10 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center group-hover:bg-blue-100 dark:group-hover:bg-blue-900 transition-colors mb-1">
-                <span className="text-lg">ðŸ </span>
+                <span className="text-lg">ÃƒÂ°Ã…Â¸Ã‚ÂÃ‚Â </span>
               </div>
               <span className="text-xs font-medium">Home</span>
             </button>
             <button onClick={() => navigate('/service')} className="flex flex-col items-center text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors group">
               <div className="w-10 h-10 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center group-hover:bg-blue-100 dark:group-hover:bg-blue-900 transition-colors mb-1">
-                <span className="text-lg">âš™ï¸</span>
+                <span className="text-lg">ÃƒÂ¢Ã…Â¡Ã¢â€žÂ¢ÃƒÂ¯Ã‚Â¸Ã‚Â</span>
               </div>
               <span className="text-xs font-medium">Services</span>
             </button>
             <div className="flex flex-col items-center text-blue-600 dark:text-blue-400 group">
               <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center mb-1">
-                <span className="text-lg">ðŸ‘¤</span>
+                <span className="text-lg">ÃƒÂ°Ã…Â¸Ã¢â‚¬ËœÃ‚Â¤</span>
               </div>
               <span className="text-xs font-medium">Profile</span>
             </div>
@@ -458,3 +459,5 @@ const Profile = () => {
 };
 
 export default Profile;
+
+
