@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 
 function HeroSlider() {
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -13,7 +13,7 @@ function HeroSlider() {
       },
       title: 'EXPERT AIRCON REPAIR',
       subtitle: 'Certified technicians for all AC brands and models',
-      buttonText: 'Emergency Repair',
+      buttonText: 'Repair',
       buttonLink: '/repair'
     },
     {
@@ -46,14 +46,14 @@ function HeroSlider() {
       },
       title: '24/7 EMERGENCY SERVICE',
       subtitle: "We're available round the clock for all your AC emergencies",
-      buttonText: 'Call Now: (555) 123-4567',
+      buttonText: 'Call Now: 09156171197',
       buttonLink: '/emergency'
     }
   ];
 
-  const nextSlide = () => {
-    setCurrentSlide((prev) => (prev + 1) % slides.length);
-  };
+  const nextSlide = React.useCallback(() => {
+  setCurrentSlide((prev) => (prev + 1) % slides.length);
+}, [slides.length]);
 
   const prevSlide = () => {
     setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
@@ -96,8 +96,16 @@ function HeroSlider() {
           </div>
         ))}
         
-        <button className="slider-nav prev" onClick={prevSlide}>❮</button>
-        <button className="slider-nav next" onClick={nextSlide}>❯</button>
+        <button className="slider-nav prev" onClick={prevSlide}>
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 256 256">
+            <path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"></path>
+          </svg>
+        </button>
+        <button className="slider-nav next" onClick={nextSlide}>
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 256 256">
+            <path d="M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,68.49a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z"></path>
+          </svg>
+        </button>
         
         <div className="slider-indicators">
           {slides.map((_, index) => (
@@ -114,3 +122,4 @@ function HeroSlider() {
 }
 
 export default HeroSlider;
+

@@ -41,7 +41,7 @@ function Header({ onMenuClick }) {
             onClick={() => navigate('/')} 
             className="text-xl font-bold text-[#111418] dark:text-white flex items-center"
           >
-            <img src="/TIRALOGO.png" alt="TIRA Logo" className="w-8 h-8 mr-2" />
+            <img src="/images/TIRALOGO.png" alt="TIRA Logo" className="w-8 h-8 mr-2" />
             TIRA AIRCON
           </button>
         </div>

@@ -1,11 +1,17 @@
 import React, { useState } from 'react';
+import { useAuth } from '../contexts/AuthContext';
+import { useNotification } from '../contexts/NotificationContext';
+import { supabase } from '../utils/supabase';
 import MaintenanceSummary from './MaintenanceSummary';
 
 function MaintenanceForm() {
+  const { user } = useAuth();
+  const { success, error } = useNotification();
   const [selectedService, setSelectedService] = useState('');
   const [selectedDate, setSelectedDate] = useState('');
   const [selectedTime, setSelectedTime] = useState('');
   const [notes, setNotes] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const services = [
     { value: 'regular', label: 'Regular Maintenance' },
@@ -20,16 +26,44 @@ function MaintenanceForm() {
     '4:00 PM', '5:00 PM'
   ];
 
-  const handleSchedule = (e) => {
+  const handleSchedule = async (e) => {
     e.preventDefault();
     
     if (!selectedService || !selectedDate || !selectedTime) {
-      alert('Please fill in all fields before scheduling.');
+      error('Please fill in all required fields.');
       return;
     }
 
-    // Show success message (we'll add toast later)
-    alert('Maintenance scheduled successfully!');
+    if (!user) {
+      error('You must be logged in to schedule maintenance.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const { error: insertError } = await supabase.from('bookings').insert([
+        {
+          user_id: user.id,
+          service_type: selectedService,
+          date: selectedDate,
+          time: selectedTime,
+          notes: notes,
+          status: 'Pending'
+        }
+      ]);
+
+      if (insertError) throw insertError;
+
+      success('Maintenance scheduled successfully! Check your email for confirmation.');
+      setSelectedService('');
+      setSelectedDate('');
+      setSelectedTime('');
+      setNotes('');
+    } catch (err) {
+      error('Failed to schedule: ' + err.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -106,9 +140,10 @@ function MaintenanceForm() {
 
               <button 
                 type="submit"
-                className="w-full h-12 items-center justify-center rounded-lg bg-[#1172d4] text-white font-bold text-base hover:bg-[#0d5cb5] transition-all mt-4"
+                disabled={loading}
+                className="w-full h-12 items-center justify-center rounded-lg bg-[#1172d4] text-white font-bold text-base hover:bg-[#0d5cb5] disabled:bg-gray-400 transition-all mt-4"
               >
-                Schedule Maintenance
+                {loading ? 'Scheduling...' : 'Schedule Maintenance'}
               </button>
             </form>
           </div>

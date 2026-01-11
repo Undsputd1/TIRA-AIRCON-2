@@ -8,7 +8,6 @@ function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const [isAdminLogin, setIsAdminLogin] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { signIn } = useAuth();
   const navigate = useNavigate();
@@ -22,12 +21,6 @@ function Login() {
     setLoading(true);
 
     try {
-      if (isAdminLogin) {
-        // For now, redirect to same page but you can create admin login later
-        alert('Admin login would redirect to admin panel');
-        return;
-      }
-
       const { error } = await signIn(email, password);
       if (error) throw error;
       
@@ -78,45 +71,17 @@ function Login() {
         <div className="container mx-auto max-w-md">
           {/* Logo */}
           <div className="text-center mb-8">
-            <img src="/TIRALOGO.png" alt="TIRA Logo" className="w-24 h-24 mx-auto mb-4 rounded-lg shadow-lg" />
+            <img src="/images/TIRALOGO.png" alt="TIRA Logo" className="w-24 h-24 mx-auto mb-4 rounded-lg shadow-lg" />
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-              {isAdminLogin ? 'Admin Access' : 'Login to Your Account'}
+              Login to Your Account
             </h1>
             <p className="text-gray-600 dark:text-gray-300 mt-2">
-              {isAdminLogin 
-                ? 'Log in to manage system administration and user accounts.' 
-                : 'Manage your air conditioning services and maintenance records'
-              }
+              Manage your air conditioning services and maintenance records
             </p>
           </div>
 
           {/* Login Form */}
           <div className="glass-card rounded-xl shadow-md p-6">
-            {/* User Type Selection */}
-            <div className="flex gap-2 mb-6">
-              <button
-                type="button"
-                className={`user-type-btn flex-1 py-3 rounded-lg border-2 font-medium transition-all ${
-                  !isAdminLogin 
-                    ? 'bg-[#1172d4] text-white border-[#1172d4]' 
-                    : 'border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300'
-                }`}
-                onClick={() => setIsAdminLogin(false)}
-              >
-                👤 User Login
-              </button>
-              <button
-                type="button"
-                className={`user-type-btn flex-1 py-3 rounded-lg border-2 font-medium transition-all ${
-                  isAdminLogin 
-                    ? 'bg-[#1172d4] text-white border-[#1172d4]' 
-                    : 'border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300'
-                }`}
-                onClick={() => setIsAdminLogin(true)}
-              >
-                🔧 Admin Login
-              </button>
-            </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>

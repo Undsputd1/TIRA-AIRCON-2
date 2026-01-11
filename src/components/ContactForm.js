@@ -1,12 +1,16 @@
 import React, { useState } from 'react';
+import { useNotification } from '../contexts/NotificationContext';
+import { supabase } from '../utils/supabase';
 
 function ContactForm() {
+  const { success, error } = useNotification();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     subject: '',
     message: ''
   });
+  const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
     setFormData({
@@ -15,19 +19,34 @@ function ContactForm() {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     
-    // Show success message
-    alert('Message sent successfully! We\'ll get back to you soon.');
-    
-    // Reset form
-    setFormData({
-      name: '',
-      email: '',
-      subject: '',
-      message: ''
-    });
+    if (!formData.name || !formData.email || !formData.subject || !formData.message) {
+      error('Please fill in all fields.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const { error: insertError } = await supabase.from('contacts').insert([formData]);
+
+      if (insertError) throw insertError;
+
+      success('Message sent successfully! We\'ll get back to you soon.');
+      
+      // Reset form
+      setFormData({
+        name: '',
+        email: '',
+        subject: '',
+        message: ''
+      });
+    } catch (err) {
+      error('Failed to send message: ' + err.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -88,9 +107,10 @@ function ContactForm() {
 
         <button 
           type="submit"
-          className="w-full h-12 items-center justify-center rounded-lg bg-[#1172d4] text-white font-bold text-base hover:bg-[#0d5cb3] transition-all mt-4"
+          disabled={loading}
+          className="w-full h-12 rounded-lg bg-[#1172d4] text-white font-bold hover:bg-[#0d5cb5] disabled:bg-gray-400 transition-all"
         >
-          Send Message
+          {loading ? 'Sending...' : 'Send Message'}
         </button>
       </form>
     </div>

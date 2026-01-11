@@ -49,19 +49,6 @@ const Profile = () => {
     }
   };
 
-  // Check if user is admin
-  const isAdminUser = (role) => {
-    return role && role.toLowerCase() === 'admin';
-  };
-
-  // Switch to admin dashboard
-  const switchToAdminDashboard = () => {
-    showToast('Opening Admin Dashboard...');
-    setTimeout(() => {
-      navigate('/admin-dashboard');
-    }, 1000);
-  };
-
   // Show upcoming bookings
   const showUpcomingBookings = () => {
     showToast('Loading your bookings...');
@@ -163,9 +150,14 @@ const Profile = () => {
 
         if (!error && bookings) {
           const total = bookings.length;
-          const upcoming = bookings.filter(booking => 
-            new Date(booking.booking_date) >= new Date()
-          ).length;
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          
+          const upcoming = bookings.filter(booking => {
+            const bookingDate = new Date(booking.date);
+            bookingDate.setHours(0, 0, 0, 0);
+            return bookingDate >= today && booking.status !== 'Cancelled';
+          }).length;
 
           setStats({ totalBookings: total, upcomingBookings: upcoming });
           console.log('Booking stats loaded:', { total, upcoming });
@@ -229,7 +221,7 @@ const Profile = () => {
                 </svg>
               </button>
               <div className="flex items-center space-x-3">
-                <img src="/TIRALOGO.png" alt="TIRA Logo" className="w-8 h-8" />
+                <img src="/images/TIRALOGO.png" alt="TIRA Logo" className="w-8 h-8" />
                 <h1 className="text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">TIRA AIRCON</h1>
               </div>
             </div>
@@ -276,9 +268,6 @@ const Profile = () => {
                   <div>
                     <div className="flex items-center justify-center lg:justify-start gap-3 mb-2">
                       <h2 className="text-3xl font-bold text-gray-900 dark:text-white">{userName}</h2>
-                      {isAdminUser(userRole) && (
-                        <span className="admin-gradient text-white px-3 py-1 rounded-full text-sm font-semibold">ADMIN</span>
-                      )}
                     </div>
                     <p className="text-gray-600 dark:text-gray-300 text-lg mb-1">{userEmail}</p>
                     <p className="text-gray-500 dark:text-gray-400">Role: {userRole}</p>
@@ -312,24 +301,6 @@ const Profile = () => {
           </div>
 
           {/* Admin Section */}
-          {isAdminUser(userRole) && (
-            <div className="mb-8">
-              <div className="bg-gradient-to-r from-amber-500 to-orange-500 rounded-2xl p-6 text-white profile-shadow">
-                <div className="flex flex-col md:flex-row md:items-center md:justify-between">
-                  <div className="mb-4 md:mb-0">
-                    <h3 className="text-xl font-bold mb-2">ÃƒÂ°Ã…Â¸Ã¢â‚¬ÂÃ‚Â§ Administrator Access</h3>
-                    <p className="text-amber-100 opacity-90">You have full administrator privileges to manage the system</p>
-                  </div>
-                  <button 
-                    onClick={switchToAdminDashboard}
-                    className="bg-white text-amber-600 hover:bg-amber-50 font-semibold px-6 py-3 rounded-xl transition-all duration-200 hover-lift whitespace-nowrap btn-secondary"
-                  >
-                    Open Admin Dashboard
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
 
           {/* Features Grid - UPDATED WITH ANIMATIONS */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
