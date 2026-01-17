@@ -1,14 +1,15 @@
-import React, { useState } from 'react';
+import React, { useState } from 'react'; // Removed useEffect
 import Sidebar from '../components/Sidebar';
 import Header from '../components/Header';
 import NavigationBar from '../components/NavigationBar';
 import ContactHero from '../components/ContactHero';
 import ContactInfo from '../components/ContactInfo';
 import ContactForm from '../components/ContactForm';
-import EmergencyBanner from '../components/EmergencyBanner';
+// Removed useLocation import since it's not used
 
 function Contact() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  // Removed location variable since it's not used
 
   const toggleSidebar = () => {
     setSidebarOpen(!sidebarOpen);
@@ -38,9 +39,6 @@ function Contact() {
             {/* Contact Form */}
             <ContactForm />
           </div>
-
-          {/* Emergency Contact Banner */}
-          <EmergencyBanner />
         </div>
       </main>
     </div>

@@ -1,36 +1,49 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 
 function ServicesGrid() {
+  const navigate = useNavigate();
+  
   const services = [
     {
       icon: '🔩',
       title: 'Aircon Installation',
       description: 'Professional installation for all air conditioning units, ensuring optimal performance and efficiency.',
-      link: '/installation',
+      serviceType: 'installation',
       color: 'blue'
     },
     {
       icon: '🔄',
       title: 'Aircon Upgrade', 
       description: 'Upgrade your air conditioning systems to improve efficiency, performance, and energy savings.',
-      link: '/upgrades',
+      serviceType: 'upgrade',
       color: 'green'
     },
     {
       icon: '🔧',
       title: 'Repair & Maintenance',
       description: 'Quick and reliable repair services to ensure your systems work like new with regular maintenance.',
-      link: '/repair-service', 
+      serviceType: 'repair',
       color: 'red'
     },
     {
       icon: '📋',
       title: 'Maintenance Plans',
       description: 'Regular maintenance plans to extend the lifespan and efficiency of your air conditioning systems.',
-      link: '/maintenance',
+      serviceType: 'maintenance_plan', // Fixed: changed from 'maintenance'
       color: 'purple'
     }
   ];
+
+  const handleServiceClick = (serviceType, serviceTitle) => {
+    // Redirect to contact page with service pre-selected
+    navigate('/contact', { 
+      state: { 
+        selectedService: serviceType,
+        serviceTitle: serviceTitle
+      }
+    });
+  };
 
   const getColorClass = (color) => {
     const colors = {
@@ -56,9 +69,9 @@ function ServicesGrid() {
         {/* Services Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {services.map((service, index) => (
-            <a 
+            <div 
               key={index}
-              href={service.link}
+              onClick={() => handleServiceClick(service.serviceType, service.title)}
               className="service-card bg-white dark:bg-gray-800 rounded-xl p-6 shadow-md hover:shadow-xl transition-all duration-300 cursor-pointer group"
             >
               <div className={`w-16 h-16 ${getColorClass(service.color)} rounded-lg flex items-center justify-center mb-4 mx-auto group-hover:scale-110 transition-transform`}>
@@ -70,10 +83,10 @@ function ServicesGrid() {
               </p>
               <div className="text-center">
                 <span className="text-blue-600 dark:text-blue-400 font-semibold group-hover:underline">
-                  Learn More →
+                  Book Service →
                 </span>
               </div>
-            </a>
+            </div>
           ))}
         </div>
       </div>

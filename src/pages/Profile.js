@@ -51,10 +51,7 @@ const Profile = () => {
 
   // Show upcoming bookings
   const showUpcomingBookings = () => {
-    showToast('Loading your bookings...');
-    setTimeout(() => {
-      navigate('/upcoming-appointments');
-    }, 1000);
+    navigate('/bookings');
   };
 
   // Export user data
@@ -67,7 +64,17 @@ const Profile = () => {
     showToast('TIRA AC Services v2.0.0 | Professional Aircon Solutions');
   };
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  // Navigate to Admin Dashboard
+  const goToAdminDashboard = () => {
+    showToast('Redirecting to Admin Dashboard...');
+    navigate('/admin-dashboard');
+  };
+
+  // Check if user is admin
+  const isAdmin = () => {
+    return profile?.role?.toLowerCase() === 'admin';
+  };
+
   useEffect(() => {
     // Load profile data
     const loadProfileData = async () => {
@@ -82,7 +89,7 @@ const Profile = () => {
 
         console.log('Loading profile for user:', user.id);
 
-        // Get profile data using your existing supabase client
+        // Get profile data
         const { data: profileData, error: profileError } = await supabase
           .from('profiles')
           .select('*')
@@ -154,9 +161,9 @@ const Profile = () => {
           today.setHours(0, 0, 0, 0);
           
           const upcoming = bookings.filter(booking => {
-            const bookingDate = new Date(booking.date);
+            const bookingDate = new Date(booking.booking_date);
             bookingDate.setHours(0, 0, 0, 0);
-            return bookingDate >= today && booking.status !== 'Cancelled';
+            return bookingDate >= today && booking.status?.toLowerCase() !== 'cancelled';
           }).length;
 
           setStats({ totalBookings: total, upcomingBookings: upcoming });
@@ -189,7 +196,7 @@ const Profile = () => {
 
   const userInitial = profile?.full_name?.charAt(0).toUpperCase() || user?.email?.charAt(0).toUpperCase() || 'U';
   const userName = profile?.full_name || user?.email?.split('@')[0] || 'User';
-  const userEmail = profile?.email || user?.email || 'ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â';
+  const userEmail = profile?.email || user?.email || '—';
   const userRole = profile?.role || 'client';
   const memberSince = profile?.created_at 
     ? new Date(profile.created_at).toLocaleDateString('en-US', {
@@ -227,6 +234,13 @@ const Profile = () => {
             </div>
             
             <div className="flex items-center space-x-4">
+              {/* Admin Badge (if admin) */}
+              {isAdmin() && (
+                <div className="bg-gradient-to-r from-amber-500 to-orange-500 text-white px-3 py-1 rounded-full text-xs font-bold animate-pulse">
+                  ADMIN
+                </div>
+              )}
+              
               <div className="hidden md:flex items-center space-x-3 bg-gray-50 dark:bg-gray-700 px-4 py-2 rounded-lg">
                 <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white font-semibold text-sm">
                   {userInitial}
@@ -268,17 +282,36 @@ const Profile = () => {
                   <div>
                     <div className="flex items-center justify-center lg:justify-start gap-3 mb-2">
                       <h2 className="text-3xl font-bold text-gray-900 dark:text-white">{userName}</h2>
+                      {/* Admin Badge in profile */}
+                      {isAdmin() && (
+                        <span className="bg-gradient-to-r from-amber-500 to-orange-500 text-white px-3 py-1 rounded-full text-xs font-bold">
+                          ADMINISTRATOR
+                        </span>
+                      )}
                     </div>
                     <p className="text-gray-600 dark:text-gray-300 text-lg mb-1">{userEmail}</p>
-                    <p className="text-gray-500 dark:text-gray-400">Role: {userRole}</p>
+                    <p className={`text-sm font-medium ${isAdmin() ? 'text-amber-600 dark:text-amber-400' : 'text-gray-500 dark:text-gray-400'}`}>
+                      Role: {userRole.toUpperCase()}
+                    </p>
                   </div>
-                  <div className="mt-4 lg:mt-0">
+                  <div className="mt-4 lg:mt-0 flex flex-col sm:flex-row gap-3">
                     <button 
                       onClick={() => navigate('/edit-profile')}
                       className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-200 hover-lift btn-primary"
                     >
                       Edit Profile
                     </button>
+                    
+                    {/* Admin Dashboard Button - Only shows for admins */}
+                    {isAdmin() && (
+                      <button 
+                        onClick={goToAdminDashboard}
+                        className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-200 hover-lift flex items-center justify-center gap-2"
+                      >
+                        <span className="text-lg">⚙️</span>
+                        <span>Admin Dashboard</span>
+                      </button>
+                    )}
                   </div>
                 </div>
                 
@@ -300,9 +333,46 @@ const Profile = () => {
             </div>
           </div>
 
-          {/* Admin Section */}
+          {/* ADMIN SECTION - Only shows for admins */}
+          {isAdmin() && (
+            <div className="bg-gradient-to-r from-amber-500 to-orange-500 rounded-2xl p-6 mb-8 profile-shadow hover-lift transition-all duration-300">
+              <div className="flex flex-col md:flex-row items-center justify-between">
+                <div className="mb-4 md:mb-0 md:mr-6">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
+                      <span className="text-2xl">🔧</span>
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-bold text-white">Administrator Panel</h3>
+                      <p className="text-amber-100 text-sm">You have full system access privileges</p>
+                    </div>
+                  </div>
+                  <p className="text-white/90 text-sm">
+                    Manage users, bookings, services, and system settings. View analytics and reports.
+                  </p>
+                </div>
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <button 
+                    onClick={goToAdminDashboard}
+                    className="bg-white text-amber-600 hover:bg-amber-50 font-semibold px-6 py-3 rounded-xl transition-all duration-200 hover-lift flex items-center justify-center gap-2"
+                  >
+                    <span>Go to Dashboard</span>
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7"/>
+                    </svg>
+                  </button>
+                  <button 
+                    onClick={() => navigate('/admin/users')}
+                    className="bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white font-semibold px-6 py-3 rounded-xl transition-all duration-200 hover-lift flex items-center justify-center gap-2"
+                  >
+                    <span>Manage Users</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
 
-          {/* Features Grid - UPDATED WITH ANIMATIONS */}
+          {/* Features Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
             {/* Bookings Card */}
             <div 
@@ -310,7 +380,7 @@ const Profile = () => {
               onClick={showUpcomingBookings}
             >
               <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900 rounded-xl flex items-center justify-center mb-4">
-                <span className="text-2xl">ÃƒÂ°Ã…Â¸Ã¢â‚¬Å“Ã¢â‚¬Â¦</span>
+                <span className="text-2xl">📅</span>
               </div>
               <h3 className="text-lg font-semibold mb-2">My Bookings</h3>
               <p className="text-gray-600 dark:text-gray-300 text-sm mb-4">View and manage your upcoming appointments</p>
@@ -328,7 +398,7 @@ const Profile = () => {
               onClick={() => navigate('/service')}
             >
               <div className="w-12 h-12 bg-green-100 dark:bg-green-900 rounded-xl flex items-center justify-center mb-4">
-                <span className="text-2xl">ÃƒÂ¢Ã…Â¡Ã¢â€žÂ¢ÃƒÂ¯Ã‚Â¸Ã‚Â</span>
+                <span className="text-2xl">🔧</span>
               </div>
               <h3 className="text-lg font-semibold mb-2">AC Services</h3>
               <p className="text-gray-600 dark:text-gray-300 text-sm mb-4">Browse and book air conditioning services</p>
@@ -346,7 +416,7 @@ const Profile = () => {
               onClick={() => navigate('/contact')}
             >
               <div className="w-12 h-12 bg-purple-100 dark:bg-purple-900 rounded-xl flex items-center justify-center mb-4">
-                <span className="text-2xl">ÃƒÂ°Ã…Â¸Ã¢â‚¬â„¢Ã‚Â¬</span>
+                <span className="text-2xl">📞</span>
               </div>
               <h3 className="text-lg font-semibold mb-2">Support</h3>
               <p className="text-gray-600 dark:text-gray-300 text-sm mb-4">Get help and contact our support team</p>
@@ -406,19 +476,19 @@ const Profile = () => {
           <div className="flex justify-center space-x-8">
             <button onClick={() => navigate('/')} className="flex flex-col items-center text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors group">
               <div className="w-10 h-10 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center group-hover:bg-blue-100 dark:group-hover:bg-blue-900 transition-colors mb-1">
-                <span className="text-lg">ÃƒÂ°Ã…Â¸Ã‚ÂÃ‚Â </span>
+                <span className="text-lg">🏠</span>
               </div>
               <span className="text-xs font-medium">Home</span>
             </button>
             <button onClick={() => navigate('/service')} className="flex flex-col items-center text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors group">
               <div className="w-10 h-10 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center group-hover:bg-blue-100 dark:group-hover:bg-blue-900 transition-colors mb-1">
-                <span className="text-lg">ÃƒÂ¢Ã…Â¡Ã¢â€žÂ¢ÃƒÂ¯Ã‚Â¸Ã‚Â</span>
+                <span className="text-lg">🔧</span>
               </div>
               <span className="text-xs font-medium">Services</span>
             </button>
             <div className="flex flex-col items-center text-blue-600 dark:text-blue-400 group">
               <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center mb-1">
-                <span className="text-lg">ÃƒÂ°Ã…Â¸Ã¢â‚¬ËœÃ‚Â¤</span>
+                <span className="text-lg">👤</span>
               </div>
               <span className="text-xs font-medium">Profile</span>
             </div>
@@ -430,5 +500,3 @@ const Profile = () => {
 };
 
 export default Profile;
-
-

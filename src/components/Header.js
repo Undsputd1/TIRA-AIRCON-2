@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
 
 function Header({ onMenuClick }) {
   const navigate = useNavigate();
   const location = useLocation();
+  const { user, signOut } = useAuth();
   
   // Dark mode state
   const [darkMode, setDarkMode] = useState(false);
@@ -32,6 +34,25 @@ function Header({ onMenuClick }) {
       document.documentElement.classList.add('dark');
     }
   }, []);
+
+  const handleLogout = async () => {
+    try {
+      await signOut();
+      navigate('/');
+    } catch (error) {
+      console.error('Logout error:', error);
+    }
+  };
+
+  const getUserInitial = () => {
+    if (user?.email) {
+      return user.email.charAt(0).toUpperCase();
+    }
+    if (user?.user_metadata?.full_name) {
+      return user.user_metadata.full_name.charAt(0).toUpperCase();
+    }
+    return 'U';
+  };
 
   return (
     <div className="top-nav w-full">
@@ -86,42 +107,68 @@ function Header({ onMenuClick }) {
         </div>
         
         <div className="flex items-center space-x-4">
-          {/* Dark Mode Toggle Button - NOW WORKING */}
+          {/* Dark Mode Toggle Button - CORRECTED ICONS */}
           <button 
             onClick={toggleDarkMode}
             className="flex items-center justify-center w-10 h-10 bg-gray-200 dark:bg-gray-700 rounded-full transition-all hover:scale-105"
             aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
           >
             {darkMode ? (
-              // Sun icon for dark mode (click to switch to light)
-              <svg className="w-5 h-5 text-yellow-300" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M12 18a6 6 0 1 1 0-12 6 6 0 0 1 0 12zM11 1h2v3h-2V1zm0 19h2v3h-2v-3zM3.515 4.929l1.414-1.414L7.05 5.636 5.636 7.05 3.515 4.93zM16.95 18.364l1.414-1.414 2.121 2.121-1.414 1.414-2.121-2.121zm2.121-14.85l1.414 1.415-2.121 2.121-1.414-1.414 2.121-2.121zM5.636 16.95l1.414 1.414-2.121 2.121-1.414-1.414 2.121-2.121zM23 11v2h-3v-2h3zM4 11v2H1v-2h3z"/>
+              // Moon icon - show moon when in DARK mode
+              <svg className="w-5 h-5 text-yellow-300" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" />
               </svg>
             ) : (
-              // Moon icon for light mode (click to switch to dark)
-              <svg className="w-5 h-5 text-gray-700" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M12 3.75a1 1 0 0 1 1 1v1.5a1 1 0 1 1-2 0v-1.5a1 1 0 0 1 1-1zM12 18.25a1 1 0 0 1 1 1v1.5a1 1 0 1 1-2 0v-1.5a1 1 0 0 1 1-1zM20.25 12a1 1 0 0 1 1-1h1.5a1 1 0 1 1 0 2h-1.5a1 1 0 0 1-1-1zM4.25 12a1 1 0 0 1-1-1h-1.5a1 1 0 1 1 0 2h1.5a1 1 0 0 1 1-1zM18.364 5.636a1 1 0 0 1 0 1.414l-1.06 1.06a1 1 0 1 1-1.415-1.414l1.061-1.06a1 1 0 0 1 1.414 0zM7.051 16.949a1 1 0 0 1 0 1.414l-1.06 1.06a1 1 0 1 1-1.415-1.414l1.061-1.06a1 1 0 0 1 1.414 0zM18.364 18.364a1 1 0 0 1-1.414 0l-1.06-1.06a1 1 0 1 1 1.414-1.415l1.06 1.061a1 1 0 0 1 0 1.414zM7.051 7.051a1 1 0 0 1-1.414 0l-1.06-1.06a1 1 0 0 1 1.414-1.415l1.06 1.061a1 1 0 0 1 0 1.414z"/>
+              // Sun icon - show sun when in LIGHT mode
+              <svg className="w-5 h-5 text-gray-700" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clipRule="evenodd" />
               </svg>
             )}
           </button>
           
-          {/* Auth Buttons */}
+          {/* Auth Buttons - CONDITIONAL */}
           <div className="flex items-center space-x-2">
-            <button 
-              onClick={() => navigate('/login')}
-              className="text-[#111418] dark:text-white font-medium hover:text-[#1172d4] dark:hover:text-blue-400 transition-colors"
-            >
-              Log In
-            </button>
-            <button 
-              onClick={() => navigate('/signup')}
-              className="bg-[#1172d4] text-white px-4 py-2 rounded-lg font-medium hover:bg-[#0d5cb5] transition-all"
-            >
-              Sign Up
-            </button>
+            {user ? (
+              // Logged in - show user profile and logout
+              <>
+                <button 
+                  onClick={() => navigate('/profile')}
+                  className="flex items-center space-x-2 text-[#111418] dark:text-white hover:text-[#1172d4] dark:hover:text-blue-400 transition-colors"
+                >
+                  <div className="w-8 h-8 bg-blue-100 dark:bg-blue-800 rounded-full flex items-center justify-center">
+                    <span className="text-sm font-medium">
+                      {getUserInitial()}
+                    </span>
+                  </div>
+                  <span className="hidden md:inline">Profile</span>
+                </button>
+                <button 
+                  onClick={handleLogout}
+                  className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg font-medium transition-all"
+                >
+                  Logout
+                </button>
+              </>
+            ) : (
+              // Not logged in - show login/signup
+              <>
+                <button 
+                  onClick={() => navigate('/login')}
+                  className="text-[#111418] dark:text-white font-medium hover:text-[#1172d4] dark:hover:text-blue-400 transition-colors"
+                >
+                  Log In
+                </button>
+                <button 
+                  onClick={() => navigate('/signup')}
+                  className="bg-[#1172d4] text-white px-4 py-2 rounded-lg font-medium hover:bg-[#0d5cb5] transition-all"
+                >
+                  Sign Up
+                </button>
+              </>
+            )}
           </div>
           
-          {/* Book Service Button */}
+          {/* Book Service Button - Always visible */}
           <button 
             onClick={() => navigate('/service')}
             className="bg-[#1172d4] text-white px-4 py-2 rounded-lg font-medium hover:bg-[#0d5cb5] transition-all"

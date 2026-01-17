@@ -8,9 +8,7 @@ function CompanyStory() {
         <div className="text-center mb-12">
           <h1 className="text-3xl font-extrabold text-[#1172d4] mb-4">Our Story</h1>
           <p className="text-gray-700 dark:text-gray-300 text-lg max-w-3xl mx-auto">
-            Founded in 2015, TIRA AIRCON has been providing professional air conditioning services 
-            to homes and businesses across Dumaguete City and surrounding areas. What started as a 
-            small family business has grown into a trusted name in aircon repair, maintenance, and installation.
+            [Company background and founding story will be added here]
           </p>
         </div>
 

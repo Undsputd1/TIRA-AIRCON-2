@@ -1,26 +1,36 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 
 function ServicesSection() {
+  const navigate = useNavigate();
+  
   const services = [
     {
       icon: '🔧',
       title: 'AC Repair',
       description: 'Fast and reliable repair services for all AC issues, from minor fixes to major problems.',
-      color: 'blue'
+      color: 'blue',
+      link: '/service' // Goes to Service page
     },
     {
       icon: '⚙️', 
       title: 'Maintenance',
       description: 'Regular maintenance services to keep your AC running efficiently and extend its lifespan.',
-      color: 'green'
+      color: 'green',
+      link: '/maintenance' // Goes to Maintenance page
     },
     {
       icon: '🔍',
       title: 'Installation', 
       description: 'Professional installation of new air conditioning systems tailored to your space and needs.',
-      color: 'red'
+      color: 'red',
+      link: '/service' // Goes to Service page (or could be specific)
     }
   ];
+
+  const handleLearnMore = (link) => {
+    navigate(link);
+  };
 
   const getColorClass = (color) => {
     const colors = {
@@ -41,7 +51,7 @@ function ServicesSection() {
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {services.map((service, index) => (
-            <div key={index} className="service-card bg-white dark:bg-gray-700 rounded-xl p-6 shadow-md">
+            <div key={index} className="service-card bg-white dark:bg-gray-700 rounded-xl p-6 shadow-md hover:shadow-lg transition-all duration-300">
               <div className={`w-12 h-12 ${getColorClass(service.color)} rounded-lg flex items-center justify-center mb-4`}>
                 <span className="text-2xl">{service.icon}</span>
               </div>
@@ -49,7 +59,10 @@ function ServicesSection() {
               <p className="text-gray-600 dark:text-gray-300 mb-4">
                 {service.description}
               </p>
-              <button className="text-blue-600 dark:text-blue-400 font-medium">
+              <button 
+                onClick={() => handleLearnMore(service.link)}
+                className="text-blue-600 dark:text-blue-400 font-medium hover:text-blue-800 dark:hover:text-blue-300 hover:underline transition-colors"
+              >
                 Learn more →
               </button>
             </div>
